@@ -12,6 +12,22 @@ export default function App() {
   const [matchScore, setMatchScore] = useState(null);
   const [analysis, setAnalysis] = useState('');
   const [updatedResume, setUpdatedResume] = useState('');
+  const [coverLetter, setCoverLetter] = useState('');
+
+  // Utility to download text
+  const downloadTextFile = (content, filename) => {
+    if (Platform.OS === 'web') {
+      const element = document.createElement("a");
+      const file = new Blob([content], {type: 'text/plain'});
+      element.href = URL.createObjectURL(file);
+      element.download = filename;
+      document.body.appendChild(element);
+      element.click();
+      document.body.removeChild(element);
+    } else {
+      alert("Download is only supported on the web version.");
+    }
+  };
 
   // 1. Handle PDF Selection
   const pickDocument = async () => {
@@ -46,6 +62,7 @@ export default function App() {
     setMatchScore(null);
     setAnalysis('');
     setUpdatedResume('');
+    setCoverLetter('');
 
     try {
       const formData = new FormData();
@@ -91,6 +108,7 @@ export default function App() {
       setMatchScore(res.match_score);
       setAnalysis(res.analysis);
       setUpdatedResume(res.updated_resume);
+      setCoverLetter(res.cover_letter);
     } catch (err) {
       setError(err.message || 'Could not connect to backend. Is Uvicorn running?');
     } finally {
@@ -158,19 +176,24 @@ export default function App() {
         </View>
 
         {/* ========================================== */}
-        {/* RIGHT COLUMN: Live Editable Updated Resume */}
+        {/* MIDDLE COLUMN: Live Editable Updated Resume */}
         {/* ========================================== */}
-        <View style={styles.rightColumn}>
+        <View style={styles.middleColumn}>
           <View style={styles.card}>
-            <Text style={styles.sectionHeader}>✨ Tailored Resume (Live Editor)</Text>
-            <Text style={styles.subText}>
-              Review and edit your AI-optimized resume directly in the box below before exporting:
-            </Text>
+            <View style={styles.cardHeaderRow}>
+              <Text style={styles.sectionHeader}>✨ Tailored Resume</Text>
+              {updatedResume ? (
+                <TouchableOpacity onPress={() => downloadTextFile(updatedResume, 'resume.txt')} style={styles.downloadButton}>
+                  <Text style={styles.downloadButtonText}>Download</Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+            <Text style={styles.subText}>Review and edit your optimized resume directly:</Text>
 
             {loading ? (
               <View style={styles.loadingBox}>
                 <ActivityIndicator size="large" color="#2563eb" />
-                <Text style={styles.loadingText}>Scraping job & rewriting resume locally...</Text>
+                <Text style={styles.loadingText}>Scraping job & rewriting resume...</Text>
               </View>
             ) : (
               <TextInput
@@ -178,7 +201,40 @@ export default function App() {
                 multiline={true}
                 value={updatedResume}
                 onChangeText={setUpdatedResume}
-                placeholder="Your updated, keyword-tailored resume will appear right here after analysis..."
+                placeholder="Your updated resume will appear here..."
+                textAlignVertical="top"
+              />
+            )}
+          </View>
+        </View>
+
+        {/* ========================================== */}
+        {/* RIGHT COLUMN: Cover Letter */}
+        {/* ========================================== */}
+        <View style={styles.rightColumn}>
+          <View style={styles.card}>
+            <View style={styles.cardHeaderRow}>
+              <Text style={styles.sectionHeader}>📝 Cover Letter</Text>
+              {coverLetter ? (
+                <TouchableOpacity onPress={() => downloadTextFile(coverLetter, 'cover_letter.txt')} style={styles.downloadButton}>
+                  <Text style={styles.downloadButtonText}>Download</Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+            <Text style={styles.subText}>Review and edit your custom cover letter directly:</Text>
+
+            {loading ? (
+              <View style={styles.loadingBox}>
+                <ActivityIndicator size="large" color="#2563eb" />
+                <Text style={styles.loadingText}>Generating cover letter...</Text>
+              </View>
+            ) : (
+              <TextInput
+                style={styles.resumeEditor}
+                multiline={true}
+                value={coverLetter}
+                onChangeText={setCoverLetter}
+                placeholder="Your generated cover letter will appear here..."
                 textAlignVertical="top"
               />
             )}
@@ -196,12 +252,16 @@ const styles = StyleSheet.create({
   
   // Responsive row layout for web desktops
   mainLayout: { flex: 1, flexDirection: 'row', paddingHorizontal: 20, paddingBottom: 20, gap: 20 },
-  leftColumn: { flex: 4, height: '100%' },
-  rightColumn: { flex: 6, height: '100%' },
+  leftColumn: { flex: 3, height: '100%' },
+  middleColumn: { flex: 4.5, height: '100%' },
+  rightColumn: { flex: 4.5, height: '100%' },
   columnScroll: { paddingBottom: 20 },
   
   card: { backgroundColor: '#ffffff', borderRadius: 12, padding: 20, shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 10, elevation: 3, flex: 1 },
-  sectionHeader: { fontSize: 18, fontWeight: '700', color: '#1f2937', marginBottom: 10, marginTop: 10 },
+  cardHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, marginTop: 10 },
+  sectionHeader: { fontSize: 18, fontWeight: '700', color: '#1f2937' },
+  downloadButton: { backgroundColor: '#2563eb', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 6 },
+  downloadButtonText: { color: '#ffffff', fontWeight: 'bold', fontSize: 13 },
   subText: { fontSize: 13, color: '#6b7280', marginBottom: 12 },
   
   uploadButton: { borderWidth: 2, borderColor: '#3b82f6', borderStyle: 'dashed', borderRadius: 8, padding: 20, alignItems: 'center', backgroundColor: '#eff6ff', marginBottom: 16 },

@@ -169,7 +169,8 @@ async def analyze_and_tailor(
     {
       "match_score": 75,
       "analysis": "A 2-sentence summary explaining why they match or what skills they lack.",
-      "updated_resume": "The fully rewritten, tailored, ATS-optimized resume in clean plain text/markdown. You must incorporate missing keywords from the job description into their real experience organically."
+      "updated_resume": "The fully rewritten, tailored, ATS-optimized resume in clean plain text/markdown. You must incorporate missing keywords from the job description into their real experience organically.",
+      "cover_letter": "A compelling, professional cover letter tailored to the target job description based on the candidate's background in plain text/markdown."
     }
     """
 
