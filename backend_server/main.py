@@ -57,7 +57,7 @@ def _parse_model_json_response(raw_content):
         cleaned = cleaned[:-3].strip()
 
     try:
-        return json.loads(cleaned)
+        return json.loads(cleaned, strict=False)
     except json.JSONDecodeError as exc:
         start = cleaned.find("{")
         end = cleaned.rfind("}")
@@ -97,7 +97,7 @@ def _parse_model_json_response(raw_content):
                 repaired.append(char)
 
             try:
-                return json.loads("".join(repaired))
+                return json.loads("".join(repaired), strict=False)
             except json.JSONDecodeError as parse_exc:
                 raise HTTPException(status_code=502, detail=f"LM Studio returned invalid JSON: {parse_exc}") from parse_exc
         raise HTTPException(status_code=502, detail=f"LM Studio returned invalid JSON: {exc}") from exc
